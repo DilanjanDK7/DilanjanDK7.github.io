@@ -9,21 +9,46 @@ interface Props {
   description: string;
   canonicalPath?: string;
   extraHead?: string;
+  /** Social preview image (1200×630 JPG). Falls back to the site-wide default. */
   ogImage?: string;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article';
+  /** Load Cloudflare Turnstile; only pages with a contact form need it. */
+  turnstile?: boolean;
+  /** Keep the page out of search results and omit its canonical URL (e.g. the 404 page). */
+  noindex?: boolean;
 }
-const { title, description, canonicalPath, extraHead, ogImage } = Astro.props;
+
+const DEFAULT_OG_IMAGE = '/assets/images/og/epiflow-system.jpg';
+const DEFAULT_OG_ALT = 'Illuminated brain surrounded by neural-network diagrams and signal traces';
+
+const {
+  title,
+  description,
+  canonicalPath,
+  extraHead,
+  ogImage,
+  ogImageAlt,
+  ogType = 'website',
+  turnstile = false,
+  noindex = false,
+} = Astro.props;
 const site = 'https://www.dilanjandk.com';
 const path = canonicalPath || Astro.url.pathname;
 const normalizedPath = path === '/' ? path : `/${path.replace(/^\/+|\/+$/g, '')}/`;
 const canonical = `${site}${normalizedPath}`;
-const image = ogImage ? (ogImage.startsWith('http') ? ogImage : `${site}${ogImage}`) : null;
+const imagePath = ogImage || DEFAULT_OG_IMAGE;
+const image = imagePath.startsWith('http') ? imagePath : `${site}${imagePath}`;
+const imageAlt = ogImageAlt || (ogImage ? title : DEFAULT_OG_ALT);
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: 'Dilanjan DK',
   url: site,
+  image: `${site}/assets/images/Dilanjan.webp`,
   jobTitle: 'Computational Neuroscientist',
   affiliation: { '@type': 'Organization', name: 'Western University' },
+  knowsAbout: ['Neuroimaging', 'fMRI', 'EEG', 'Machine learning', 'Scientific software'],
   sameAs: [
     'https://www.linkedin.com/in/dilanjandk',
     'https://orcid.org/0009-0004-6672-2636',
@@ -35,132 +60,62 @@ const structuredData = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="theme-color" content="#f4f1eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101a22" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // Apply the stored theme before first paint to avoid a flash of the wrong theme.
+      (() => {
+        let stored = null;
+        try { stored = localStorage.getItem('theme'); } catch {}
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', stored === 'dark' || (!stored && prefersDark));
+      })();
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Dilanjan DK" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     <meta name="referrer" content="strict-origin-when-cross-origin" />
+
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="en_CA" />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:site_name" content="Dilanjan DK" />
-    {image && <meta property="og:image" content={image} />}
-    {image && <meta property="og:image:width" content="1200" />}
-    {image && <meta property="og:image:height" content="630" />}
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    {image && <meta name="twitter:image" content={image} />}
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
+
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https://formspree.io; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data:; frame-src https://challenges.cloudflare.com; connect-src 'self' https://formspree.io https://www.gstatic.com https://challenges.cloudflare.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://firebase.googleapis.com https://www.googleapis.com; upgrade-insecure-requests" />
-    <script is:inline src="/assets/js/turnstile-config.js"></script>
-    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    {turnstile && <script is:inline src="/assets/js/turnstile-config.js"></script>}
+    {turnstile && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>}
+
     <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/assets/manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     {extraHead ? <Fragment set:html={extraHead} /> : null}
   </head>
-  <body class="min-h-screen bg-background text-foreground font-sans antialiased">
-    <video class="site-background-video" autoplay muted loop playsinline preload="metadata" poster="/assets/images/about-neuroimaging.jpg" aria-hidden="true">
-      <source src="/assets/video/site-background.mp4" type="video/mp4" />
-    </video>
-    <div class="site-background-wash" aria-hidden="true"></div>
-    <a href="#main" class="skip-link fixed left-4 top-4 -translate-y-[200%] focus:translate-y-0 z-[200] px-4 py-2 bg-primary text-white rounded-lg">Skip to content</a>
+  <body class="min-h-screen flex flex-col bg-background text-foreground font-sans antialiased">
+    <a href="#main" class="skip-link fixed left-4 top-4 -translate-y-[200%] focus:translate-y-0 z-[200] px-4 py-2 rounded-lg bg-primary text-on-primary font-semibold">Skip to content</a>
     <Nav />
-    <main id="main" class="relative z-10">
+    <main id="main" class="relative z-10 flex-1">
       <slot />
     </main>
     <Footer />
     <ThemeToggle />
-    <script>
-      declare global {
-        interface Window {
-          TURNSTILE_SITE_KEY?: string;
-          turnstile?: {
-            render: (container: HTMLElement, options: Record<string, unknown>) => string;
-            reset: (widgetId: string) => void;
-          };
-        }
-      }
-
-      const turnstileWidgets = new Map<HTMLFormElement, string>();
-
-      function renderTurnstileWidgets() {
-        const siteKey = window.TURNSTILE_SITE_KEY?.trim();
-        const canRender = Boolean(siteKey && window.turnstile);
-
-        document.querySelectorAll<HTMLFormElement>('form[data-turnstile-form]').forEach((form) => {
-          const container = form.querySelector<HTMLElement>('[data-turnstile-widget]');
-          const status = form.querySelector<HTMLElement>('[data-turnstile-status]');
-          if (!container || turnstileWidgets.has(form)) return;
-
-          if (!canRender) {
-            if (status) status.textContent = 'Contact verification is temporarily unavailable. Please try again later.';
-            return;
-          }
-
-          const widgetId = window.turnstile!.render(container, {
-            sitekey: siteKey,
-            theme: 'auto',
-            callback: () => {
-              if (status) status.textContent = '';
-            },
-            'expired-callback': () => {
-              if (status) status.textContent = 'Verification expired. Please complete it again.';
-            },
-            'error-callback': () => {
-              if (status) status.textContent = 'Verification could not be loaded. Please try again later.';
-            },
-          });
-          turnstileWidgets.set(form, widgetId);
-        });
-      }
-
-      window.addEventListener('load', renderTurnstileWidgets);
-
-      document.querySelectorAll<HTMLFormElement>('form[action*="formspree.io"]').forEach((form) => {
-        const message = form.parentElement?.querySelector<HTMLElement>('[role="status"]');
-        form.addEventListener('submit', async (event) => {
-          event.preventDefault();
-          const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-          const verificationStatus = form.querySelector<HTMLElement>('[data-turnstile-status]');
-          const formData = new FormData(form);
-          const token = formData.get('cf-turnstile-response');
-          if (!turnstileWidgets.has(form) || typeof token !== 'string' || !token) {
-            if (message) message.textContent = 'Please complete the contact verification before sending.';
-            return;
-          }
-          if (button) button.disabled = true;
-          if (message) message.textContent = 'Sending…';
-          try {
-            const response = await fetch(form.action, {
-              method: 'POST',
-              body: formData,
-              headers: { Accept: 'application/json' },
-            });
-            if (!response.ok) throw new Error('The form service returned an error.');
-            form.reset();
-            const widgetId = turnstileWidgets.get(form);
-            if (widgetId && window.turnstile) window.turnstile.reset(widgetId);
-            if (verificationStatus) verificationStatus.textContent = '';
-            if (message) message.textContent = 'Thanks — your message has been sent.';
-          } catch {
-            if (message) message.textContent = 'Your message could not be sent. Please try again later.';
-          } finally {
-            if (button) button.disabled = false;
-          }
-        });
-      });
-    </script>
   </body>
 </html>
-
-<style is:global>
-  .skip-link:focus { outline: 2px solid currentColor; outline-offset: 2px; }
-</style>

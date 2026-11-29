@@ -1,15 +1,20 @@
 {
-  "name": "Dilanjan DK Portfolio",
-  "short_name": "DDK",
+  "name": "Dilanjan DK — Computational Neuroscience",
+  "short_name": "Dilanjan DK",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a0a",
-  "theme_color": "#2575fc",
+  "background_color": "#101a22",
+  "theme_color": "#101a22",
   "icons": [
     {
       "src": "/assets/icons/favicon.svg",
-      "sizes": "256x256",
+      "sizes": "any",
       "type": "image/svg+xml"
+    },
+    {
+      "src": "/assets/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
     }
   ]
 }

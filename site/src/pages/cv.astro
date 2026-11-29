@@ -1,5 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Button from '../components/Button.astro';
 
 const focusAreas = [
   'Clinical neuroimaging and fMRI analysis',
@@ -32,21 +34,21 @@ const toolkit = [
 <Layout
   title="Professional Profile | Dilanjan DK"
   description="Professional profile of Dilanjan DK, a computational neuroscientist focused on neuroimaging, machine learning, and reproducible scientific software."
-  ogImage="/assets/images/Epiflow.png"
 >
-  <header class="hero-shell px-4 py-16 md:py-24">
-    <div class="max-w-6xl mx-auto">
-      <p class="eyebrow">Professional profile</p>
-      <h1 class="mt-5 max-w-4xl text-5xl md:text-7xl font-bold leading-[0.95] tracking-[-0.03em] text-foreground">Dilanjan DK</h1>
-      <p class="mt-6 max-w-2xl text-lg md:text-xl leading-relaxed text-foreground/75">Computational neuroscientist working at the intersection of physics, machine learning, neuroimaging, and scientific software.</p>
-      <div class="mt-8 flex flex-wrap gap-3 text-sm text-muted">
-        <a href="https://www.linkedin.com/in/dilanjandk" target="_blank" rel="noopener noreferrer" class="rounded-full border border-border px-4 py-2 hover:border-primary hover:text-primary transition-colors">LinkedIn ↗</a>
-        <a href="https://orcid.org/0009-0004-6672-2636" target="_blank" rel="noopener noreferrer" class="rounded-full border border-border px-4 py-2 hover:border-primary hover:text-primary transition-colors">ORCID ↗</a>
-      </div>
+  <PageHeader
+    size="large"
+    eyebrow="Professional profile"
+    title="Dilanjan DK"
+    lead="Computational neuroscientist working at the intersection of physics, machine learning, neuroimaging, and scientific software."
+  >
+    <div class="mt-8 flex flex-wrap gap-3">
+      <Button href="/contact/" icon={null}>Request full CV</Button>
+      <Button href="https://www.linkedin.com/in/dilanjandk" variant="secondary">LinkedIn</Button>
+      <Button href="https://orcid.org/0009-0004-6672-2636" variant="secondary">ORCID</Button>
     </div>
-  </header>
+  </PageHeader>
 
-  <div class="max-w-6xl mx-auto px-4 py-16 md:py-20">
+  <div class="container-site section-tight">
     <div class="grid lg:grid-cols-[0.65fr_1.35fr] gap-12">
       <aside class="lg:sticky lg:top-24 self-start">
         <p class="section-kicker">At a glance</p>
@@ -100,7 +102,7 @@ const toolkit = [
           <p class="section-kicker">04 / Full CV</p>
           <h2 class="mt-3 text-3xl font-bold tracking-tight text-foreground">Need a detailed CV?</h2>
           <p class="mt-3 max-w-2xl text-muted leading-relaxed">A detailed CV, including full education, experience, and presentation history, is available upon request.</p>
-          <a href="/contact" class="inline-flex mt-6 items-center gap-2 rounded-full bg-primary px-5 py-3 font-semibold text-white hover:-translate-y-0.5 transition-transform">Request full CV <span aria-hidden="true">↗</span></a>
+          <Button href="/contact/" class="mt-6">Request full CV</Button>
         </section>
       </div>
     </div>

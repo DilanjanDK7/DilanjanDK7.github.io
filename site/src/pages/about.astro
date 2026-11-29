@@ -1,45 +1,66 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+
+const areas = [
+  ['Clinical neuroimaging', 'fMRI workflows, preprocessing, feature extraction, and analysis for neuroscience research.'],
+  ['Machine learning', 'Physics-informed models and deep-learning methods for health and biomedical data.'],
+  ['EEG analysis', 'Source reconstruction, dynamical features, and computational approaches to neural signals.'],
+  ['Scientific software', 'Open-source Python tools, containers, workflows, documentation, and reproducible delivery.'],
+];
 ---
 <Layout
   title="About | Dilanjan DK"
-  description="Computational neuroscientist and researcher at Western University focused on clinical neuroimaging and scientific software."
+  description="About Dilanjan DK, a computational neuroscientist at Western University working on clinical neuroimaging, EEG analysis, and research software."
 >
-  <header class="py-16 px-4 text-center bg-gradient-to-b from-surface to-background">
-    <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-foreground">About Me</h1>
-    <p class="mt-2 text-muted">Computational Neuroscientist — building reproducible tools for clinical neuroimaging.</p>
-  </header>
-  <div class="max-w-6xl mx-auto px-4 py-16 md:py-20">
-    <div class="grid lg:grid-cols-[0.7fr_1.3fr] gap-12 items-start">
+  <PageHeader
+    eyebrow="About"
+    title="From brain data to dependable tools."
+    lead="Computational neuroscientist building reproducible tools for clinical neuroimaging."
+  />
+  <div class="container-site section-tight">
+    <div class="grid gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16 items-start">
       <div class="lg:sticky lg:top-24">
-        <figure class="image-frame overflow-hidden rounded-[1.5rem] border border-border bg-card rotate-[-2deg]">
-          <img src="/assets/images/Dilanjan.png" alt="Portrait of Dilanjan DK" class="w-full aspect-[4/5] object-cover object-top" width="749" height="757" loading="eager" />
-          <figcaption class="px-4 py-3 text-xs uppercase tracking-[0.12em] text-muted">Dilanjan DK / computational neuroscience</figcaption>
+        <figure class="image-frame overflow-hidden rounded-[1.5rem] border border-border bg-card max-w-sm mx-auto lg:max-w-none">
+          <img src="/assets/images/Dilanjan.webp" alt="Portrait of Dilanjan DK" class="w-full aspect-[4/5] object-cover object-top" width="749" height="757" loading="eager" />
+          <figcaption class="flex items-center justify-between gap-3 px-5 py-4">
+            <span>
+              <span class="block font-semibold text-foreground">Dilanjan DK</span>
+              <span class="block text-sm text-muted">Western University</span>
+            </span>
+            <span class="flex gap-2">
+              <a href="https://www.linkedin.com/in/dilanjandk" target="_blank" rel="noopener noreferrer" class="grid h-9 w-9 place-items-center rounded-full border border-border text-muted hover:text-primary transition-colors"><Icon name="linkedin" label="LinkedIn (opens in a new tab)" class="w-4 h-4" /></a>
+              <a href="https://orcid.org/0009-0004-6672-2636" target="_blank" rel="noopener noreferrer" class="grid h-9 w-9 place-items-center rounded-full border border-border text-muted hover:text-primary transition-colors"><Icon name="orcid" label="ORCID (opens in a new tab)" class="w-4 h-4" /></a>
+            </span>
+          </figcaption>
         </figure>
-        <p class="section-kicker mt-10">What I work on</p>
-        <h2 class="mt-3 text-3xl font-bold tracking-tight text-foreground">From brain data to dependable tools.</h2>
       </div>
-      <div class="space-y-10">
-        <div class="space-y-4 text-lg leading-relaxed">
+      <div class="space-y-12">
+        <div class="space-y-5 text-lg leading-relaxed">
           <p class="text-foreground/90">I'm Dilanjan DK, a computational neuroscientist and researcher at Western University. I work across clinical neuroimaging, EEG analysis, machine learning, and scientific software.</p>
           <p class="text-foreground/80">My focus is turning difficult brain-data problems into methods that are reproducible, transparent, and practical for researchers and collaborators—from the first preprocessing step to the final result.</p>
         </div>
-        <div class="grid sm:grid-cols-2 gap-4">
-          {[
-            ['Clinical neuroimaging', 'fMRI workflows, preprocessing, feature extraction, and analysis for neuroscience research.'],
-            ['Machine learning', 'Physics-informed models and deep-learning methods for health and biomedical data.'],
-            ['EEG analysis', 'Source reconstruction, dynamical features, and computational approaches to neural signals.'],
-            ['Scientific software', 'Open-source Python tools, containers, workflows, documentation, and reproducible delivery.'],
-          ].map(([title, detail]) => (
-            <article class="rounded-[1.25rem] border border-border bg-card p-5 hover:-translate-y-1 hover:border-primary/60 transition-all">
-              <h3 class="text-lg font-semibold text-foreground">{title}</h3>
-              <p class="mt-2 text-sm leading-relaxed text-muted">{detail}</p>
-            </article>
-          ))}
-        </div>
-        <div class="border-t border-border pt-6 space-y-4">
-          <p class="text-foreground/90"><strong>Mission:</strong> Make neuroimaging research more reproducible, scalable, and useful by building reliable scientific software that people can understand, reuse, and trust.</p>
-          <p class="text-foreground/80"><a href="/contact" class="text-primary hover:underline">Contact form</a> | <a href="https://www.linkedin.com/in/dilanjandk" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">LinkedIn</a> | <a href="https://orcid.org/0009-0004-6672-2636" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">ORCID</a></p>
+        <section aria-labelledby="areas-title">
+          <p class="section-kicker">What I work on</p>
+          <h2 id="areas-title" class="h2 mt-3">Four threads, one goal.</h2>
+          <div class="mt-6 grid gap-4 sm:grid-cols-2">
+            {areas.map(([title, detail]) => (
+              <article class="card card-hover p-5">
+                <h3 class="h3">{title}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">{detail}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section class="card p-6 md:p-8" style="background: color-mix(in srgb, var(--accent) 8%, var(--card));" aria-labelledby="mission-title">
+          <p id="mission-title" class="section-kicker">Mission</p>
+          <p class="mt-3 text-xl font-semibold leading-snug text-foreground">Make neuroimaging research more reproducible, scalable, and useful by building reliable scientific software that people can understand, reuse, and trust.</p>
+        </section>
+        <div class="flex flex-wrap gap-3">
+          <Button href="/projects/">See my projects</Button>
+          <Button href="/contact/" variant="secondary" icon={null}>Get in touch</Button>
         </div>
       </div>
     </div>

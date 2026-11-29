@@ -1,7 +1,6 @@
-# Firebase config (contains secrets)
-# assets/js/firebase-config.js
-# Firebase config (contains API key - gitignored, deploy via CI secret or keep locally)
+# Firebase web config (injected by CI from the FIREBASE_WEB_CONFIG secret; keep a local copy only)
 assets/js/firebase-config.js
+site/public/assets/js/firebase-config.js
 
 # Node modules (if added later)
 node_modules/

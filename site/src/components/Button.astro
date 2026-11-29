@@ -1,0 +1,24 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'md' | 'lg';
+  /** Trailing icon; defaults to an arrow (or an external arrow for off-site links). Pass null for none. */
+  icon?: IconName | null;
+  class?: string;
+}
+const { href, variant = 'primary', size = 'md', icon, class: className } = Astro.props;
+const external = /^https?:\/\//.test(href);
+const trailing = icon === undefined ? (external ? 'arrow-up-right' : 'arrow-right') : icon;
+---
+<a
+  href={href}
+  class:list={['btn', `btn-${variant}`, size === 'lg' && 'btn-lg', className]}
+  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+>
+  <slot />
+  {trailing && <Icon name={trailing} class="btn-arrow w-4 h-4" />}
+  {external && <span class="sr-only">(opens in a new tab)</span>}
+</a>

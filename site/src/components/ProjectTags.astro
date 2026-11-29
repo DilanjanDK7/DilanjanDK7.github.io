@@ -4,10 +4,6 @@ interface Props {
 }
 const { tags } = Astro.props;
 ---
-<div class="flex flex-wrap gap-2">
-  {tags.map((tag) => (
-    <span class="inline-block text-xs px-2.5 py-1 rounded-full border border-border bg-surface/80 text-muted">
-      {tag}
-    </span>
-  ))}
-</div>
+<ul class="flex flex-wrap gap-1.5" aria-label="Technologies">
+  {tags.map((tag) => <li class="chip">{tag}</li>)}
+</ul>

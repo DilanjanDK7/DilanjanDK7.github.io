@@ -2,15 +2,28 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function validEvent(data) {
+      return data.eventName is string && data.eventName.size() <= 120;
+    }
+
+    // Participant documents are rendered by every other participant, so keep their shape tight.
+    function validParticipant(data) {
+      return data.keys().hasOnly(['name', 'pid', 'ownerUid', 'slots', 'updatedAt'])
+        && data.name is string && data.name.size() <= 80
+        && data.slots is map && data.slots.size() <= 366;
+    }
+
     match /events/{eventId} {
       // Scheduling links are collaborative, but anonymous authentication is
       // required before their content can be read.
       allow read: if request.auth != null;
       allow create: if request.auth != null
-        && request.resource.data.hostUid == request.auth.uid;
+        && request.resource.data.hostUid == request.auth.uid
+        && validEvent(request.resource.data);
       allow update: if request.auth != null
         && resource.data.hostUid == request.auth.uid
-        && request.resource.data.hostUid == resource.data.hostUid;
+        && request.resource.data.hostUid == resource.data.hostUid
+        && validEvent(request.resource.data);
       allow delete: if false;
 
       match /participants/{participantId} {
@@ -18,11 +31,13 @@ service cloud.firestore {
         allow create: if request.auth != null
           && participantId == request.auth.uid
           && request.resource.data.ownerUid == request.auth.uid
-          && request.resource.data.pid == request.auth.uid;
+          && request.resource.data.pid == request.auth.uid
+          && validParticipant(request.resource.data);
         allow update: if request.auth != null
           && resource.data.ownerUid == request.auth.uid
           && request.resource.data.ownerUid == resource.data.ownerUid
-          && request.resource.data.pid == resource.data.pid;
+          && request.resource.data.pid == resource.data.pid
+          && validParticipant(request.resource.data);
         allow delete: if false;
       }
     }

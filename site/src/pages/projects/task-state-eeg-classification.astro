@@ -3,13 +3,16 @@ import Layout from '../../layouts/Layout.astro';
 import ProjectDetail from '../../components/ProjectDetail.astro';
 ---
 <Layout
+  ogType="article"
+  ogImage="/assets/images/og/task-state-eeg-classification.jpg"
   title="Task-State EEG Classification | Dilanjan DK"
   description="Deep-learning classification of video-watching, audio-listening, and resting EEG states."
 >
   <ProjectDetail
+    slug="task-state-eeg-classification"
     title="Task-State EEG Classification"
     subtitle="Classifying video-watching, audio-listening, and resting states from EEG biosignals."
-    image="/assets/images/projects/feature-extraction-cortical-layers.png"
+    image="/assets/images/projects/feature-extraction-cortical-layers.webp"
     imageAlt="Brain-derived feature layers representing EEG task-state classification"
     overview="This project evaluates whether EEG biosignals can distinguish cognitive state during video watching, audio listening, and rest. It compares convolutional and recurrent neural-network architectures, including CNN, RNN, LSTM, and bidirectional LSTM models, to learn discriminative temporal patterns from electrophysiological data."
     features={[

@@ -1,5 +1,13 @@
 ---
+import PageHeader from './PageHeader.astro';
+import ProjectTags from './ProjectTags.astro';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import { categories, findBySlug, neighboursOf } from '../data/projects';
+
 interface Props {
+  /** Matches the page's URL segment, e.g. `epiflow`; used for tags, category and prev/next links. */
+  slug: string;
   title: string;
   subtitle: string;
   overview: string;
@@ -7,40 +15,99 @@ interface Props {
   docLinks: { label: string; href: string }[];
   image?: string;
   imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
 }
-const { title, subtitle, overview, features, docLinks, image, imageAlt = `${title} project visual` } = Astro.props;
+const {
+  slug,
+  title,
+  subtitle,
+  overview,
+  features,
+  docLinks,
+  image,
+  imageAlt = `${title} project visual`,
+  imageWidth = 1536,
+  imageHeight = 864,
+} = Astro.props;
+
+const project = findBySlug(slug);
+const categoryLabel = categories.find((c) => c.id === project?.category)?.label;
+const { prev, next } = neighboursOf(slug);
 ---
-<header class="py-16 px-4 text-center bg-gradient-to-b from-surface to-background">
-  <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-foreground">{title}</h1>
-  <p class="mt-2 text-muted">{subtitle}</p>
-  <a href="/" class="inline-block mt-4 text-sm text-primary hover:underline">&larr; Back to Home</a>
-</header>
-<div class="max-w-3xl mx-auto px-4 py-12 space-y-8">
-  {image && <img src={image} alt={imageAlt} class="w-full aspect-video object-cover rounded-[1.25rem] border border-border" width="1536" height="864" loading="eager" />}
-  <section>
-    <h2 class="text-xl font-semibold text-foreground mb-3">Overview</h2>
-    <p class="text-foreground/90">{overview}</p>
-  </section>
-  <section>
-    <h3 class="text-lg font-semibold text-foreground mb-2">Key Features</h3>
-    <ul class="list-disc list-inside space-y-1 text-foreground/90">
-      {features.map((f) => <li>{f}</li>)}
-    </ul>
-  </section>
-  {docLinks.length > 0 && (
-    <section>
-      <h3 class="text-lg font-semibold text-foreground mb-2">Documentation & Usage</h3>
-      <ul class="space-y-2">
-        {docLinks.map(({ label, href }) => (
-          <li>
-            <a href={href} target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">{label}</a>
-          </li>
-        ))}
-      </ul>
-    </section>
+<PageHeader eyebrow={categoryLabel ? `Project · ${categoryLabel}` : 'Project'} title={title} lead={subtitle} back={{ href: '/projects/', label: 'All projects' }} />
+
+<div class="container-site py-12 md:py-16">
+  <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
+    <div class="min-w-0 space-y-12">
+      {image && (
+        <img src={image} alt={imageAlt} class="image-frame w-full aspect-video object-cover rounded-[1.25rem] border border-border" width={imageWidth} height={imageHeight} fetchpriority="high" />
+      )}
+      <section aria-labelledby="overview-title">
+        <h2 id="overview-title" class="text-2xl font-bold tracking-tight text-foreground">Overview</h2>
+        <p class="mt-4 text-lg leading-relaxed text-foreground/85">{overview}</p>
+      </section>
+      <section aria-labelledby="features-title">
+        <h2 id="features-title" class="text-2xl font-bold tracking-tight text-foreground">Key features</h2>
+        <ul class="check-list mt-5 space-y-3 text-foreground/85">
+          {features.map((f) => <li><span>{f}</span></li>)}
+        </ul>
+      </section>
+      <div class="project-extra space-y-12">
+        <slot />
+      </div>
+    </div>
+
+    <aside class="lg:sticky lg:top-24 self-start space-y-5" aria-label="Project details">
+      {project && project.tags.length > 0 && (
+        <div class="card p-5">
+          <p class="section-kicker">Built with</p>
+          <div class="mt-3"><ProjectTags tags={project.tags} /></div>
+        </div>
+      )}
+      {docLinks.length > 0 && (
+        <div class="card p-5">
+          <p class="section-kicker">Code &amp; documentation</p>
+          <ul class="mt-3 divide-y divide-border">
+            {docLinks.map(({ label, href }) => (
+              <li>
+                <a href={href} target="_blank" rel="noopener noreferrer" class="group flex items-center justify-between gap-3 py-2.5 text-sm font-medium text-foreground hover:text-primary transition-colors">
+                  <span class="inline-flex items-center gap-2">
+                    {/github\.com/.test(href) ? <Icon name="github" class="w-4 h-4 text-muted" /> : <Icon name="book" class="w-4 h-4 text-muted" />}
+                    {label}
+                  </span>
+                  <Icon name="arrow-up-right" class="w-4 h-4 text-muted group-hover:text-primary" />
+                  <span class="sr-only">(opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div class="card p-5" style="background: color-mix(in srgb, var(--primary) 8%, var(--card));">
+        <p class="font-semibold text-foreground">Interested in this work?</p>
+        <p class="mt-1 text-sm leading-relaxed text-muted">Questions, collaboration, or a similar problem of your own — get in touch.</p>
+        <Button href="/contact/" class="mt-4 w-full">Discuss this project</Button>
+      </div>
+    </aside>
+  </div>
+
+  {prev && next && (
+    <nav class="mt-16 grid gap-4 border-t border-border pt-8 sm:grid-cols-2" aria-label="More projects">
+      <a href={prev.link} class="card card-hover group p-5">
+        <span class="inline-flex items-center gap-1.5 text-xs text-muted"><Icon name="arrow-left" class="w-3.5 h-3.5" />Previous project</span>
+        <span class="mt-1 block font-semibold text-foreground group-hover:text-primary transition-colors">{prev.title}</span>
+      </a>
+      <a href={next.link} class="card card-hover group p-5 sm:text-right">
+        <span class="inline-flex items-center gap-1.5 text-xs text-muted">Next project<Icon name="arrow-right" class="w-3.5 h-3.5" /></span>
+        <span class="mt-1 block font-semibold text-foreground group-hover:text-primary transition-colors">{next.title}</span>
+      </a>
+    </nav>
   )}
-  <section>
-    <h3 class="text-lg font-semibold text-foreground mb-2">Contact</h3>
-    <p class="text-foreground/90">For questions or collaboration, <a href="/contact" class="text-primary hover:underline">use the contact form</a>.</p>
-  </section>
 </div>
+
+<style is:global>
+  .project-extra h3 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+  .project-extra p { line-height: 1.7; }
+  .project-extra pre { margin-top: 0.75rem; }
+</style>

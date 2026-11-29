@@ -3,13 +3,16 @@ import Layout from '../../layouts/Layout.astro';
 import ProjectDetail from '../../components/ProjectDetail.astro';
 ---
 <Layout
+  ogType="article"
+  ogImage="/assets/images/og/epiflow.jpg"
   title="EpiFlow | Dilanjan DK"
   description="EpiFlow: epilepsy research pipeline — DICOM→BIDS, fMRIPrep preprocessing, and feature extraction for fMRI."
 >
   <ProjectDetail
+    slug="epiflow"
     title="EpiFlow"
     subtitle="Epilepsy research pipeline: preprocessing and feature extraction for fMRI."
-    image="/assets/images/projects/epiflow-amber-brain-signal.png"
+    image="/assets/images/projects/epiflow-amber-brain-signal.webp"
     imageAlt="Amber brain signal moving through a sequence of neuroimaging data panels"
     overview="EpiFlow is a combined pipeline for processing fMRI data for epilepsy research, integrating fMRIPrep for preprocessing and a custom suite for feature extraction. Developed by Dilanjan DK at Western University."
     features={[

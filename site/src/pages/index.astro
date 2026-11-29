@@ -1,139 +1,179 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import SectionHeading from '../components/SectionHeading.astro';
 import BentoFeatured from '../components/BentoFeatured.astro';
 import BentoCard from '../components/BentoCard.astro';
-import projects from '../data/projects.json';
+import { published } from '../data/projects';
 
-const publishedProjects = projects.filter((p) => p.status !== 'in-progress');
-const epiflow = publishedProjects.find((p) => p.key === 'epiflow')!;
-const secondary = publishedProjects.filter((p) => p.key !== 'epiflow');
+const featured = published.filter((p) => p.featured);
+const lead = featured.find((p) => p.key === 'epiflow') ?? featured[0];
+const selected = featured.filter((p) => p !== lead).slice(0, 3);
+
+const focusAreas = [
+  { title: 'Clinical neuroimaging', detail: 'fMRI workflows, preprocessing, feature extraction, and analysis for neuroscience research.' },
+  { title: 'EEG & machine learning', detail: 'Deep-learning and classical models for pain decoding, task states, and clinical classification.' },
+  { title: 'Scientific software', detail: 'Open-source Python tools, containers, workflows, and documentation that others can reuse.' },
+  { title: 'Computational modelling', detail: 'Physics-informed models linking structural connectivity to functional brain dynamics.' },
+];
+
+const services = [
+  { title: 'AI & ML planning', detail: 'Scope a promising idea into a testable plan with clear evaluation.' },
+  { title: 'Neuroimaging & EEG workflows', detail: 'BIDS-aware, reproducible pipelines with quality checks built in.' },
+  { title: 'Research software review', detail: 'Make research code reliable, documented, and ready to hand off.' },
+];
 ---
 
 <Layout
-  title="Dilanjan DK | Computational Neuroscience Portfolio"
-  description="Computational neuroscience portfolio focused on reproducible neuroimaging pipelines, scientific software, and EEG pain decoding research."
-  ogImage="/assets/images/projects/epiflow-system.png"
+  title="Dilanjan DK | Computational Neuroscientist"
+  description="Computational neuroscientist at Western University building reproducible neuroimaging pipelines, EEG machine-learning methods, and open-source tools."
 >
-  <section class="hero-shell px-4 py-16 md:py-24">
-    <div class="max-w-6xl mx-auto grid lg:grid-cols-[0.9fr_1.1fr] gap-12 lg:gap-20 items-center">
-      <div class="hero-copy">
-        <p class="eyebrow">Computational neuroscience / Western University</p>
-        <h1 class="mt-5 text-5xl md:text-7xl font-bold leading-[0.95] tracking-[-0.03em] text-foreground">Tools for seeing how the brain works.</h1>
-        <p class="mt-6 text-lg md:text-xl leading-relaxed text-foreground/80 max-w-xl">I build reproducible neuroimaging pipelines and scientific software that turn complex brain data into clear, useful, and inspectable evidence.</p>
-        <div class="mt-8 flex flex-wrap items-center gap-4">
-          <a href="#projects" class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-primary text-white font-semibold shadow-lg shadow-primary/20 hover:-translate-y-0.5 transition-transform">Explore the work <span aria-hidden="true">↘</span></a>
-          <a href="/about" class="text-sm font-semibold text-foreground/75 hover:text-primary transition-colors">More about me <span aria-hidden="true">→</span></a>
+  <!-- Hero -->
+  <section class="hero-shell" aria-labelledby="hero-title">
+    <video class="hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+      <source src="/assets/video/site-background.mp4" type="video/mp4" />
+    </video>
+    <div class="hero-fade" aria-hidden="true"></div>
+    <div class="container-site grid items-center gap-12 pt-14 pb-16 md:pt-20 md:pb-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+      <div class="rise-in">
+        <p class="eyebrow">Computational neuroscience · Western University</p>
+        <h1 id="hero-title" class="display mt-5">Tools for seeing how the brain works.</h1>
+        <p class="lead mt-6 max-w-xl">I build reproducible neuroimaging pipelines and scientific software that turn complex brain data into clear, inspectable evidence.</p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <Button href="/projects/" size="lg">View projects</Button>
+          <Button href="/contact/" variant="secondary" size="lg" icon={null}>Get in touch</Button>
         </div>
-        <div class="mt-10 flex items-center gap-3 text-sm text-muted">
-          <span class="inline-block w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
-          <span>Open-source research tools, built for real workflows.</span>
-        </div>
+        <p class="mt-6 text-sm text-muted">
+          Also see my <a href="/cv/" class="link">professional profile</a> and <a href="/consulting/" class="link">consulting services</a>.
+        </p>
       </div>
-      <div class="hero-visual relative">
-        <div class="absolute -inset-3 rounded-[2rem] border border-accent/20 rotate-2" aria-hidden="true"></div>
-        <figure class="image-frame relative overflow-hidden rounded-[1.5rem] border border-border bg-card">
-          <img src="/assets/images/Epiflow.png" alt="EpiFlow brain imaging pipeline visualisation" class="aspect-[16/10] w-full object-cover" width="1536" height="864" fetchpriority="high" />
-          <figcaption class="absolute bottom-0 inset-x-0 px-5 py-4 bg-gradient-to-t from-black/80 to-transparent text-white">
-            <span class="text-xs uppercase tracking-[0.16em] text-white/70">Featured system</span>
-            <span class="block mt-1 text-lg font-semibold">EpiFlow / fMRI processing for epilepsy research</span>
-          </figcaption>
-        </figure>
+      <figure class="rise-in-delay relative">
+        <div class="image-frame overflow-hidden rounded-[1.5rem] border border-border bg-card">
+          <img src="/assets/images/hero-brain.webp" alt="Illuminated brain surrounded by neural-network diagrams and signal traces" class="aspect-[1200/630] w-full object-cover" width="1200" height="630" fetchpriority="high" />
+        </div>
+        <figcaption class="card absolute -bottom-6 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-xs flex items-center gap-3 p-3 pr-4 shadow-lg">
+          <span class="grid h-10 w-10 flex-none place-items-center rounded-xl bg-primary text-on-primary" aria-hidden="true">
+            <Icon name="arrow-up-right" class="w-5 h-5" />
+          </span>
+          <span class="text-sm leading-snug">
+            <span class="block text-xs text-muted">Featured system</span>
+            <a href={lead.link} class="font-semibold text-foreground hover:text-primary transition-colors">EpiFlow — fMRI for epilepsy research</a>
+          </span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Credibility strip -->
+  <section class="surface-band" aria-label="At a glance">
+    <div class="container-site grid grid-cols-2 gap-6 py-8 md:grid-cols-4">
+      <div>
+        <p class="text-2xl font-bold text-foreground">Western</p>
+        <p class="mt-1 text-sm text-muted">University researcher</p>
+      </div>
+      <div>
+        <p class="text-2xl font-bold text-foreground">{published.length}</p>
+        <p class="mt-1 text-sm text-muted">Research &amp; software projects</p>
+      </div>
+      <div>
+        <p class="text-2xl font-bold text-foreground">fMRI · EEG</p>
+        <p class="mt-1 text-sm text-muted">Core data modalities</p>
+      </div>
+      <div class="flex flex-col justify-center gap-2 text-sm">
+        <a href="https://orcid.org/0009-0004-6672-2636" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-muted hover:text-primary transition-colors"><Icon name="orcid" class="w-4 h-4" />ORCID profile<span class="sr-only">(opens in a new tab)</span></a>
+        <a href="https://www.linkedin.com/in/dilanjandk" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-muted hover:text-primary transition-colors"><Icon name="linkedin" class="w-4 h-4" />LinkedIn<span class="sr-only">(opens in a new tab)</span></a>
       </div>
     </div>
   </section>
 
-  <section id="featured-research" class="surface-band py-12 px-4">
-    <div class="max-w-6xl mx-auto grid md:grid-cols-[0.45fr_1fr] gap-8 items-start">
-      <div>
-        <p class="section-kicker">Where I focus</p>
-        <h2 class="mt-3 text-3xl font-bold tracking-tight text-foreground">Research with a practical edge.</h2>
+  <!-- Focus areas -->
+  <section class="section" aria-labelledby="focus-title">
+    <div class="container-site">
+      <SectionHeading kicker="Where I focus" title="Research with a practical edge." id="focus-title" />
+      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {focusAreas.map((area, i) => (
+          <article class="card card-hover p-6">
+            <p class="font-mono text-xs font-semibold text-primary">0{i + 1}</p>
+            <h3 class="h3 mt-4">{area.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{area.detail}</p>
+          </article>
+        ))}
       </div>
-      <ul class="grid sm:grid-cols-2 gap-6">
-      <li class="border-l-2 border-primary pl-5">
-        <strong class="text-foreground">Clinical neuroimaging</strong>
-        <span class="block mt-2 text-sm leading-relaxed text-muted">Reproducible fMRI workflows and analysis tools for neuroscience research.</span>
-      </li>
-      <li class="border-l-2 border-accent pl-5">
-        <strong class="text-foreground">EEG pain decoding</strong>
-        <span class="block mt-2 text-sm leading-relaxed text-muted">Multimodal computational methods for studying pain-related neural signals.</span>
-      </li>
-      </ul>
     </div>
   </section>
 
-  <section id="about" class="py-20 px-4 max-w-6xl mx-auto">
-    <div class="max-w-4xl grid md:grid-cols-[0.8fr_1.2fr] gap-10 items-center">
-      <div>
+  <!-- Selected work -->
+  <section id="projects" class="section pt-0" aria-labelledby="projects-title">
+    <div class="container-site">
+      <SectionHeading kicker="Selected work" title="Projects that do the heavy lifting." id="projects-title" link={{ href: '/projects/', label: `View all ${published.length} projects` }} />
+      <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div class="md:col-span-2 lg:col-span-3">
+          <BentoFeatured
+            title={lead.title}
+            description="An end-to-end fMRI pipeline for epilepsy research: optional DICOM→BIDS conversion, fMRIPrep preprocessing, and advanced feature extraction."
+            imageUrl={lead.image}
+            href={lead.link}
+            tags={lead.tags}
+          />
+        </div>
+        {selected.map((p) => (
+          <BentoCard title={p.title} description={p.description} image={p.image} link={p.link} tags={p.tags} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section surface-band" aria-labelledby="about-title">
+    <div class="container-site grid items-center gap-10 md:grid-cols-[auto_1fr] md:gap-16">
+      <div class="image-frame mx-auto h-48 w-48 overflow-hidden rounded-[1.75rem] border border-border bg-card md:h-60 md:w-60">
+        <img src="/assets/images/aboutme.jpg" alt="Illustrated portrait of Dilanjan hugging a happy dog" class="h-full w-full object-cover" width="460" height="460" loading="lazy" />
+      </div>
+      <div class="max-w-2xl">
         <p class="section-kicker">A little context</p>
-        <h2 class="mt-3 text-3xl md:text-4xl font-bold tracking-tight text-foreground">Curiosity, made reproducible.</h2>
-        <div class="mt-8 w-40 h-40 md:w-48 md:h-48 rounded-[1.5rem] overflow-hidden border border-border bg-card image-frame rotate-[-3deg]">
-          <img src="/assets/images/aboutme.jpg" alt="Illustrated portrait of Dilanjan hugging a happy dog" class="w-full h-full object-cover" width="460" height="460" loading="lazy" />
+        <h2 id="about-title" class="h2 mt-3">Curiosity, made reproducible.</h2>
+        <p class="mt-5 text-lg leading-relaxed text-foreground/85">I'm Dilanjan DK, a computational neuroscientist and researcher at Western University. My work spans clinical neuroimaging, EEG pain decoding, and open-source scientific software for fMRI and brain data — building scalable, reproducible methods and turning complex techniques into practical tools for the community.</p>
+        <div class="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+          <a href="/about/" class="link inline-flex items-center gap-1.5">More about me <Icon name="arrow-right" class="w-4 h-4" /></a>
+          <a href="/cv/" class="link inline-flex items-center gap-1.5">Professional profile <Icon name="arrow-right" class="w-4 h-4" /></a>
+          <a href="/reading/" class="link inline-flex items-center gap-1.5">Reading list <Icon name="arrow-right" class="w-4 h-4" /></a>
         </div>
       </div>
-      <div class="flex-1 prose prose-invert max-w-none">
-        <p class="text-foreground/90">I'm Dilanjan DK, a computational neuroscientist and researcher at Western University. My work focuses on clinical neuroimaging, EEG pain decoding, and open-source scientific software for fMRI and brain data. I build scalable, reproducible methods and translate complex techniques into practical tools for the community.</p>
-        <p class="mt-4 text-foreground/80"><a href="/contact" class="text-primary hover:underline">Contact form</a> | <a href="https://www.linkedin.com/in/dilanjandk" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">LinkedIn</a> | <a href="https://orcid.org/0009-0004-6672-2636" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">ORCID</a></p>
+    </div>
+  </section>
+
+  <!-- Services teaser -->
+  <section class="section" aria-labelledby="services-title">
+    <div class="container-site">
+      <SectionHeading kicker="Consulting" title="Clear technical direction for difficult data problems." id="services-title" link={{ href: '/consulting/', label: 'Explore services' }} />
+      <div class="mt-10 grid gap-5 md:grid-cols-3">
+        {services.map((s) => (
+          <a href="/consulting/" class="card card-hover group block p-6">
+            <h3 class="h3 group-hover:text-primary transition-colors">{s.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{s.detail}</p>
+          </a>
+        ))}
       </div>
     </div>
   </section>
 
-  <section id="projects" class="py-20 px-4 max-w-6xl mx-auto">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-      <div>
-        <p class="section-kicker">Selected work</p>
-        <h2 class="mt-3 text-3xl md:text-4xl font-bold tracking-tight text-foreground">Projects that do the heavy lifting.</h2>
+  <!-- Closing CTA -->
+  <section class="pb-20 md:pb-28" aria-labelledby="cta-title">
+    <div class="container-site">
+      <div class="card relative overflow-hidden p-8 md:p-12" style="background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 14%, var(--card)), var(--card) 60%, color-mix(in srgb, var(--accent) 12%, var(--card)));">
+        <div class="grid items-center gap-8 md:grid-cols-[1fr_auto]">
+          <div class="max-w-2xl">
+            <p class="section-kicker">Start a conversation</p>
+            <h2 id="cta-title" class="h2 mt-3">Have a difficult dataset?</h2>
+            <p class="lead mt-4">Whether it's a research collaboration, a consultation, or a request for my full CV, I'd be glad to hear about it.</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <Button href="/contact/" size="lg">Get in touch</Button>
+            <Button href="/consulting/" variant="secondary" size="lg" icon={null}>Consulting services</Button>
+          </div>
+        </div>
       </div>
-      <a href="/projects" class="text-sm font-semibold text-primary hover:underline">View all projects →</a>
     </div>
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 lg:row-span-1">
-        <BentoFeatured
-          title={epiflow.title}
-          description="Advanced fMRI processing pipeline for epilepsy research."
-          imageUrl={epiflow.image}
-          href={epiflow.link}
-          ctaLabel="View project"
-        />
-      </div>
-      {secondary.map((p) => (
-        <BentoCard title={p.title} description={p.description} image={p.image} link={p.link} tags={p.tags} />
-      ))}
-    </div>
-  </section>
-
-  <section id="contact" class="py-20 px-4 max-w-xl mx-auto">
-    <p class="section-kicker">Start a conversation</p>
-    <h2 class="mt-3 text-3xl font-bold tracking-tight text-foreground mb-6">Have a difficult dataset?</h2>
-    <form id="contactForm" action="https://formspree.io/f/xoevzgqd" method="POST" class="relative space-y-4" data-turnstile-form>
-      <label class="block text-sm font-medium text-foreground">Name
-        <input type="text" name="name" placeholder="Your name" required autocomplete="name" class="mt-1 w-full px-4 py-3 rounded-lg bg-surface border border-border text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary" />
-      </label>
-      <label class="block text-sm font-medium text-foreground">Email
-        <input type="email" name="email" placeholder="you@example.com" required autocomplete="email" class="mt-1 w-full px-4 py-3 rounded-lg bg-surface border border-border text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary" />
-      </label>
-      <label class="block text-sm font-medium text-foreground">Inquiry type
-        <select name="inquiry_type" required class="mt-1 w-full px-4 py-3 rounded-lg bg-surface border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-primary">
-          <option value="" selected disabled>Select an option</option>
-          <option value="research-collaboration">Research or collaboration</option>
-          <option value="consultation">Consultation</option>
-          <option value="full-cv-request">Request full CV</option>
-          <option value="other">Other</option>
-        </select>
-      </label>
-      <label class="block text-sm font-medium text-foreground">Message
-        <textarea name="message" placeholder="Tell me a little about your project or question." required rows={4} class="mt-1 w-full px-4 py-3 rounded-lg bg-surface border border-border text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary resize-y" />
-      </label>
-      <div hidden aria-hidden="true">
-        <label for="homepage-gotcha">Leave this field empty</label>
-        <input id="homepage-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
-      </div>
-      <div>
-        <div data-turnstile-widget></div>
-        <p data-turnstile-status role="status" aria-live="polite" class="mt-2 text-sm text-muted"></p>
-      </div>
-      <p class="text-sm leading-relaxed text-muted">Please do not include confidential, clinical, financial, or other sensitive personal information. Detailed CVs are shared after review.</p>
-      <button type="submit" class="w-full py-3 rounded-lg bg-primary text-white font-medium hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background">Send</button>
-    </form>
-    <div id="formMessage" role="status" aria-live="polite" class="mt-4 text-sm text-muted"></div>
   </section>
 </Layout>

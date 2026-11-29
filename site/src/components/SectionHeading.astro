@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  kicker?: string;
+  title: string;
+  id?: string;
+  /** Optional "View all" style link shown at the right on wide screens. */
+  link?: { href: string; label: string };
+  class?: string;
+}
+const { kicker, title, id, link, class: className } = Astro.props;
+---
+<div class:list={['flex flex-col sm:flex-row sm:items-end justify-between gap-4', className]}>
+  <div class="max-w-2xl">
+    {kicker && <p class="section-kicker">{kicker}</p>}
+    <h2 id={id} class="h2 mt-3">{title}</h2>
+    <slot />
+  </div>
+  {link && (
+    <a href={link.href} class="link inline-flex items-center gap-1.5 text-sm whitespace-nowrap">
+      {link.label}<Icon name="arrow-right" class="w-4 h-4" />
+    </a>
+  )}
+</div>

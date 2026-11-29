@@ -1,10 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Button from '../components/Button.astro';
 ---
-<Layout title="Page Not Found | Dilanjan DK" description="The page you're looking for doesn't exist.">
-  <header class="py-20 px-4 text-center">
-    <h1 class="text-4xl font-bold tracking-tight text-foreground">404 — Page Not Found</h1>
-    <p class="mt-4 text-muted">The page you're looking for doesn't exist or has moved.</p>
-    <a href="/" class="inline-block mt-8 px-6 py-3 rounded-xl bg-primary text-white font-medium hover:opacity-90 transition-opacity">Return Home</a>
-  </header>
+<Layout noindex title="Page not found | Dilanjan DK" description="The page you're looking for doesn't exist or has moved.">
+  <section class="container-site flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
+    <p class="eyebrow">Error 404</p>
+    <h1 class="display mt-4">This page has gone missing.</h1>
+    <p class="lead mt-5 max-w-xl">The page you're looking for doesn't exist or has moved. These might help:</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <Button href="/" icon={null}>Return home</Button>
+      <Button href="/projects/" variant="secondary">Browse projects</Button>
+      <Button href="/contact/" variant="ghost" icon={null}>Contact</Button>
+    </div>
+  </section>
 </Layout>

@@ -1,4 +1,8 @@
 (() => {
+  const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const TIME_RE = /^\d{2}:\d{2}$/;
+  const EVENT_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+
   const state = {
     eventName: '',
     participantName: '',
@@ -23,6 +27,7 @@
     calMonth: null,
     persistTimer: null,
     participantCount: 0, // Added for dynamic coloring
+    displayNames: new Map(), // participantId -> display name, from the participants snapshot
   };
 
   const els = {
@@ -41,16 +46,6 @@
     dowPicker: document.querySelector('.dow-picker'),
     grid: document.getElementById('availabilityGrid'),
     bestSlots: document.getElementById('bestSlots'),
-    makeShareLink: document.getElementById('makeShareLink'),
-    shareLink: document.getElementById('shareLink'),
-    copyMyAvailability: document.getElementById('copyMyAvailability'),
-    importText: document.getElementById('importText'),
-    importAvailability: document.getElementById('importAvailability'),
-    makeShareLink: null,  // removed: element doesn't exist in current HTML
-    shareLink: null,       // removed: element doesn't exist in current HTML (use eventLink)
-    copyMyAvailability: null, // removed
-    importText: null,         // removed
-    importAvailability: null, // removed
     selectAll: document.getElementById('selectAll'),
     clearAll: document.getElementById('clearAll'),
     invertSel: document.getElementById('invertSel'),
@@ -165,7 +160,6 @@
       if (!readSettingsFromForm()) return;
       persistDraft();
       renderGrid();
-      if (els.pageTitle && state.eventName) els.pageTitle.textContent = state.eventName;
       if (els.pageTitle) els.pageTitle.textContent = state.eventName || 'Plan a Time Together';
       computeBest();
       // If bound to an event, persist settings
@@ -177,38 +171,6 @@
       state.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
       updateTZDisplay();
     });
-
-    // Keep the displayed name local; Firebase anonymous auth owns the record.
-    const autoLoadParticipantData = async () => {
-      if (!state.eventId || !state.db) return; // Only for shared events
-      if (!state.eventId) return; // Only for shared events
-
-      // If Firebase not ready yet, retry a few times
-      if (!state.db) {
-        let attempts = 0;
-        const retry = setInterval(async () => {
-          attempts++;
-          if (state.db) {
-            clearInterval(retry);
-            await autoLoadParticipantData();
-          } else if (attempts >= 6) { // ~3s
-            clearInterval(retry);
-            console.warn('[Scheduler] autoLoad: Firebase never became ready.');
-          }
-        }, 500);
-        return;
-      }
-
-      const oldPid = state.participantId;
-      
-      await computeParticipantId();
-      
-      // If participant identity changed, load their saved data
-      if (state.participantId && state.participantId !== oldPid) {
-        console.log(`[Scheduler] Loading saved availability for participant: ${state.meKey}`);
-        await loadMyPreviousAvailability();
-      }
-    };
 
     els.participantName?.addEventListener('input', () => {
       state.participantName = (els.participantName?.value || '').trim();
@@ -445,7 +407,7 @@
       els.grid.appendChild(header);
 
       // Body rows
-      timeKeys.forEach((tk, rowIdx) => {
+      timeKeys.forEach((tk) => {
         const row = document.createElement('div');
         row.className = 'grid-row';
         row.appendChild(cell(tk, 'time-col'));
@@ -456,9 +418,9 @@
           const c = cell('', 'slot');
           c.setAttribute('role','gridcell');
           c.dataset.key = key;
-          if (resetMyToggles) ensureSlot(key, false, state.meKey, false);
+          if (resetMyToggles) ensureSlot(key, state.meKey, false);
           paintSlot(c);
-          attachSlotHandlers(c, rowIdx);
+          attachSlotHandlers(c);
           row.appendChild(c);
         }
         els.grid.appendChild(row);
@@ -483,7 +445,7 @@
   let dragModeSelect = true; // true => add, false => remove
   let slotAlreadyToggledThisSession = false; // avoid double-toggle from mousedown + click
 
-  function attachSlotHandlers(c, rowIdx) {
+  function attachSlotHandlers(c) {
     c.addEventListener('mousedown', (e) => {
       e.preventDefault();
       isDragging = true;
@@ -518,7 +480,7 @@
     });
   }
 
-  function ensureSlot(timeKey, touch, participant, make) {
+  function ensureSlot(timeKey, participant, make) {
     const [dateIso] = timeKey.split(' ');
     if (!state.availability.has(dateIso)) state.availability.set(dateIso, new Map());
     const dayMap = state.availability.get(dateIso);
@@ -535,7 +497,7 @@
   }
 
   function toggleMyAvailability(timeKey, on, skipPersist) {
-    const set = ensureSlot(timeKey, true, null, false);
+    const set = ensureSlot(timeKey, null, false);
     if (on) set.add(state.meKey);
     else set.delete(state.meKey);
     if (!skipPersist) {
@@ -551,28 +513,13 @@
     const count = set.size;
     const total = state.participantCount || count;
     const hasMe = set.has(state.meKey);
-    
-    console.log('[Scheduler] paintSlot:', key, 'hasMe:', hasMe, 'count:', count, 'meKey:', state.meKey);
-    
+
     cellEl.classList.toggle('me', hasMe);
     cellEl.setAttribute('data-count', String(count));
-    cellEl.title = `${count} available: ${Array.from(set).join(', ')}`;
-
-    // Dynamic coloring
-    if (total > 0) {
-      const ratio = count / total;
-      if (count === 0) {
-        cellEl.style.background = '';
-      } else if (ratio < 0.5) {
-        cellEl.style.background = '#e3ecff'; // Light blue
-      } else if (ratio < 1) {
-        cellEl.style.background = '#cbdcff'; // Medium blue
-      } else { // Everyone is available
-        cellEl.style.background = '#b3caff'; // Dark blue
-      }
-    } else {
-      cellEl.style.background = '';
-    }
+    cellEl.classList.toggle('everyone', total > 1 && count >= total);
+    const who = Array.from(set, key => key === state.meKey ? 'You' : (state.displayNames.get(key) || 'Guest'));
+    cellEl.title = count ? `${count} available: ${who.join(', ')}` : 'No one available';
+    cellEl.setAttribute('aria-label', `${key}, ${cellEl.title}`);
   }
 
   function computeBest() {
@@ -590,6 +537,7 @@
       if (d && !state.daysOfWeek.has(d.getDay())) continue;
       for (const [timeKey, set] of dayMap.entries()) {
         const timeStr = timeKey.slice(11);
+        if (!TIME_RE.test(timeStr)) continue;
         const mins = timeStringToMinutes(timeStr);
         if (mins < dayStartMin || mins >= dayEndMin) continue;
         const count = set.size;
@@ -598,7 +546,20 @@
     }
     scores.sort((a,b) => b.count - a.count || a.key.localeCompare(b.key));
     const top = scores.slice(0, 10);
-    els.bestSlots.innerHTML = top.map(s => `<li><strong>${s.key.slice(0,10)}</strong> ${s.key.slice(11)} — ${s.count} available</li>`).join('') || '<li>No availability yet</li>';
+    // Slot keys can originate from other participants' Firestore documents, so build DOM nodes
+    // rather than interpolating them into HTML.
+    els.bestSlots.replaceChildren(...top.map(s => {
+      const li = document.createElement('li');
+      const strong = document.createElement('strong');
+      strong.textContent = s.key.slice(0, 10);
+      li.append(strong, ` ${s.key.slice(11)} — ${s.count} available`);
+      return li;
+    }));
+    if (!top.length) {
+      const li = document.createElement('li');
+      li.textContent = 'No availability yet';
+      els.bestSlots.appendChild(li);
+    }
   }
 
   function bulkSelect(mode) {
@@ -633,7 +594,7 @@
       if (!prevMap) continue;
       for (const [timeKey, set] of prevMap.entries()) {
         const tk = cur + ' ' + timeKey.slice(11);
-        const target = ensureSlot(tk, true, null, false);
+        const target = ensureSlot(tk, null, false);
         if (set.has(state.meKey)) target.add(state.meKey); else target.delete(state.meKey);
       }
     }
@@ -681,25 +642,11 @@
     return { participant: state.meKey, slots: out };
   }
 
-  function mergeAvailabilityImport(obj) {
-    const name = String(obj.participant || 'Guest');
-    const slots = obj.slots || {};
-    for (const [dateIso, arr] of Object.entries(slots)) {
-      if (!state.availability.has(dateIso)) state.availability.set(dateIso, new Map());
-      const map = state.availability.get(dateIso);
-      for (const time of arr) {
-        const key = dateIso + ' ' + time;
-        const set = ensureSlot(key, true, null, false);
-        set.add(name);
-      }
-    }
-    persistDraft();
-  }
-
   function restoreFromURL() {
     const url = new URL(location.href);
     const eventId = url.searchParams.get('event');
-    if (eventId) state.eventId = eventId;
+    if (eventId && EVENT_ID_RE.test(eventId)) state.eventId = eventId;
+    else if (eventId) showToast('That event link is not valid.', 4000);
   }
 
   function applyRestoredData(data) {
@@ -724,7 +671,6 @@
     }
     // fill UI
     if (els.eventName) els.eventName.value = state.eventName;
-    if (els.pageTitle && state.eventName) els.pageTitle.textContent = state.eventName;
     if (els.pageTitle) els.pageTitle.textContent = state.eventName || 'Plan a Time Together';
     if (els.startDate) els.startDate.value = state.startDate ? formatISODate(state.startDate) : '';
     if (els.endDate) els.endDate.value = state.endDate ? formatISODate(state.endDate) : '';
@@ -758,11 +704,19 @@
     } catch (_) {}
   }
   // --- Firebase integration (uses window.FIREBASE_CONFIG and compat SDK) ---
-  window.initFirebase = async function initFirebase() {
-    if (state.db) {
-      console.log('[Scheduler] Firebase already initialized.');
-      return;
+  // init() and firebase-compat.js both call initFirebase(); share one in-flight promise so the
+  // app is never initialised twice (which throws "duplicate-app" and hides the grid).
+  let firebaseInitPromise = null;
+  window.initFirebase = function initFirebase() {
+    if (!firebaseInitPromise) {
+      firebaseInitPromise = doInitFirebase().finally(() => {
+        if (!state.db) firebaseInitPromise = null; // allow a retry after a failed attempt
+      });
     }
+    return firebaseInitPromise;
+  };
+
+  async function doInitFirebase() {
     try {
       console.log('[Scheduler] Initializing Firebase using compat SDK...');
       if (!window.FIREBASE_CONFIG || window.FIREBASE_CONFIG.apiKey === "YOUR_API_KEY") {
@@ -789,7 +743,7 @@
       }
 
       console.log('[Scheduler] Firebase compat SDK is available, initializing app...');
-      const app = firebase.initializeApp(window.FIREBASE_CONFIG);
+      firebase.initializeApp(window.FIREBASE_CONFIG);
       const db = firebase.firestore();
       const auth = firebase.auth();
 
@@ -842,7 +796,7 @@
       console.error('[Scheduler] Firebase init failed:', e);
       showStatus(`Live sharing failed to initialize. Check console for errors.`, true);
     }
-  };
+  }
 
   window.ensureSignedIn = async function ensureSignedIn() {
     if (!state.auth) throw new Error('Firebase Authentication is not ready.');
@@ -864,7 +818,7 @@
       await window.__fb.setDoc(ref, {
         createdAt: window.__fb.serverTimestamp(),
         hostUid: state.auth?.currentUser?.uid || null,
-        eventName: state.eventName || 'Untitled Event',
+        eventName: (state.eventName || 'Untitled Event').slice(0, 120),
         tz: state.tz,
         startDate: state.startDate ? formatISODate(state.startDate) : null,
         endDate: state.endDate ? formatISODate(state.endDate) : null,
@@ -889,7 +843,7 @@
     if (!state.isHost) return; // only host updates metadata
     const ref = window.__fb.doc(state.db, 'events', state.eventId);
     await window.__fb.setDoc(ref, {
-      eventName: state.eventName || 'Untitled Event',
+      eventName: (state.eventName || 'Untitled Event').slice(0, 120),
       tz: state.tz,
       startDate: state.startDate ? formatISODate(state.startDate) : null,
       endDate: state.endDate ? formatISODate(state.endDate) : null,
@@ -908,7 +862,7 @@
     const my = exportMyAvailability();
     const pref = window.__fb.doc(state.db, 'events', state.eventId, 'participants', state.participantId);
     await window.__fb.setDoc(pref, {
-      name: state.participantName || 'Guest',
+      name: (state.participantName || 'Guest').slice(0, 80),
       pid: state.participantId,
       ownerUid: state.auth.currentUser.uid,
       slots: my.slots,
@@ -921,49 +875,6 @@
     clearTimeout(state.persistTimer);
     state.persistTimer = setTimeout(() => { window.persistMyAvailability().catch(()=>{}); }, 600);
   };
-
-  async function loadMyPreviousAvailability() {
-    if (!state.db || !state.eventId || !state.participantId) {
-      console.warn('[Scheduler] Cannot load previous availability: missing db, eventId, or participantId');
-      return;
-    }
-    try {
-      const pref = window.__fb.doc(state.db, 'events', state.eventId, 'participants', state.participantId);
-      const snap = await window.__fb.getDoc(pref);
-      
-      if (snap.exists) {
-        const data = snap.data();
-        console.log('[Scheduler] Found previous availability:', data);
-        
-        // Clear current "me" availability
-        for (const [dateIso, dayMap] of state.availability.entries()) {
-          for (const [timeKey, participantSet] of dayMap.entries()) {
-            participantSet.delete(state.meKey);
-          }
-        }
-        
-        // Load saved slots
-        const slots = data.slots || {};
-        for (const [dateIso, timeArray] of Object.entries(slots)) {
-          if (!Array.isArray(timeArray)) continue;
-          for (const timeStr of timeArray) {
-            const key = `${dateIso} ${timeStr}`;
-            const set = ensureSlot(key, true, null, false);
-            set.add(state.meKey);
-          }
-        }
-        
-        // Re-render grid to show loaded data
-        els.grid?.querySelectorAll('.slot').forEach(paintSlot);
-        computeBest();
-        showToast(`Loaded your previous availability`);
-      } else {
-        console.log('[Scheduler] No previous availability found for this participant');
-      }
-    } catch (error) {
-      console.error('[Scheduler] Error loading previous availability:', error);
-    }
-  }
 
   window.subscribeToEvent = function subscribeToEvent(eventId) {
     if (state.unsub) { try { state.unsub(); } catch (_) {} state.unsub = null; }
@@ -998,7 +909,8 @@
         (d.startDate && (!state.startDate || formatISODate(state.startDate) !== d.startDate)) ||
         (d.endDate && (!state.endDate || formatISODate(state.endDate) !== d.endDate)) ||
         d.dayStart !== state.dayStart || d.dayEnd !== state.dayEnd ||
-        d.slotMinutes !== state.slotMinutes || (Array.isArray(d.daysOfWeek) && d.daysOfWeek.length !== state.daysOfWeek.size) ||
+        d.slotMinutes !== state.slotMinutes ||
+        (Array.isArray(d.daysOfWeek) && (d.daysOfWeek.length !== state.daysOfWeek.size || d.daysOfWeek.some(dow => !state.daysOfWeek.has(dow)))) ||
         (typeof d.eventName === 'string' && d.eventName !== state.eventName);
       
       // Update state from Firestore data
@@ -1014,7 +926,6 @@
       
       // Update UI from new state
       if (els.eventName) els.eventName.value = state.eventName;
-      if (els.pageTitle) els.pageTitle.textContent = state.eventName;
       if (els.pageTitle) els.pageTitle.textContent = state.eventName || 'Plan a Time Together';
       if (els.startDate && state.startDate) els.startDate.value = formatISODate(state.startDate);
       if (els.endDate && state.endDate) els.endDate.value = formatISODate(state.endDate);
@@ -1053,19 +964,25 @@
         if (!day.has(key)) day.set(key, new Set());
         return day.get(key);
       }
+      const displayNames = new Map();
       qs.forEach(docSnap => {
-        const pdata = docSnap.data();
-        const participantKey = pdata.pid || docSnap.id;
-        const pname = pdata.name || 'Guest';
+        const pdata = docSnap.data() || {};
+        const participantKey = docSnap.id;
+        const pname = typeof pdata.name === 'string' && pdata.name.trim() ? pdata.name.trim().slice(0, 80) : 'Guest';
         names.push(pname);
-        const slots = pdata.slots || {};
+        displayNames.set(participantKey, pname);
+        // Participant documents are written by other users; ignore anything malformed.
+        const slots = pdata.slots && typeof pdata.slots === 'object' ? pdata.slots : {};
         for (const [dateIso, arr] of Object.entries(slots)) {
+          if (!ISO_DATE_RE.test(dateIso) || !Array.isArray(arr)) continue;
           for (const time of arr) {
+            if (typeof time !== 'string' || !TIME_RE.test(time)) continue;
             const key = dateIso + ' ' + time;
             ensure(newAvail, dateIso, key).add(participantKey);
           }
         }
       });
+      state.displayNames = displayNames;
 
       // Bug 7 fix: before replacing state.availability, snapshot any unsaved local slots
       // for the current user so they survive live updates from other participants.
@@ -1090,13 +1007,11 @@
 
       // Re-inject any unsaved local slots that weren't yet in Firestore
       for (const timeKey of localUnsavedSlots) {
-        const [dateIso] = timeKey.split(' ');
-        const set = ensureSlot(timeKey, true, null, false);
+        const set = ensureSlot(timeKey, null, false);
         set.add(state.meKey);
       }
 
       els.grid?.querySelectorAll('.slot').forEach(paintSlot);
-      computeBest();
       // Bug 5 fix: only compute best times once event metadata is ready
       if (eventMetaReady) computeBest();
       renderParticipants(names);
@@ -1109,16 +1024,17 @@
   function renderParticipants(names) {
     if (!els.participantsList) return;
     const unique = Array.from(new Set(names)).sort();
-    els.participantsList.innerHTML = unique.map(n => `<li>${escapeHtml(n)}</li>`).join('') || '<li>No participants yet</li>';
+    const items = unique.length ? unique : ['No participants yet'];
+    els.participantsList.replaceChildren(...items.map(n => {
+      const li = document.createElement('li');
+      li.textContent = n;
+      return li;
+    }));
   }
 
   function setLive(on) {
     if (!els.liveBadge) return;
     els.liveBadge.style.display = on ? 'inline-block' : 'none';
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"{}]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','{':'&#123;','}':'&#125;'}[c]); });
   }
 
   function showToast(text, ms = 1800) {
@@ -1142,10 +1058,6 @@
     if (!els.statusDisplay) return;
     els.statusDisplay.hidden = true;
     if (els.grid) els.grid.hidden = false;
-  }
-
-  function disableForm(disabled) {
-    // Legacy function - no longer used. Control is now via updateControlsForRole()
   }
 
   function updateControlsForRole() {
@@ -1294,5 +1206,3 @@
   };
 })();
 
-// Firebase helpers
- 

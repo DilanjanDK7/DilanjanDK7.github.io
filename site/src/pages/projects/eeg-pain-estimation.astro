@@ -3,14 +3,16 @@ import Layout from '../../layouts/Layout.astro';
 import ProjectDetail from '../../components/ProjectDetail.astro';
 ---
 <Layout
+  ogType="article"
+  ogImage="/assets/images/og/eeg-pain-estimation.jpg"
   title="MT-WAN EEG Pain Estimation | Dilanjan DK"
   description="Collaborative EEG pain-decoding research software using phase-aware multi-task learning, classical machine learning baselines, and interpretability analysis."
-  ogImage="/assets/images/neuroimaging-lab.png"
 >
   <ProjectDetail
+    slug="eeg-pain-estimation"
     title="MT-WAN EEG Pain Estimation"
     subtitle="Phase-aware multi-task learning for EEG-based pain decoding."
-    image="/assets/images/projects/mt-wan-eeg-pathways.png"
+    image="/assets/images/projects/mt-wan-eeg-pathways.webp"
     imageAlt="Illustrated phase-aware EEG pathways and pain-decoding network"
     overview="A collaborative research software project for estimating pain from EEG. The pipeline compares engineered-feature classical machine-learning models with deep learning, including MT-WAN: a multi-task CNN-BiLSTM model that uses EEG temporal phase as an auxiliary training signal while requiring no phase labels during inference."
     features={[

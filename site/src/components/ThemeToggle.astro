@@ -1,29 +1,24 @@
 ---
-// Apply the stored preference before the first paint.
+// Wires up the [data-theme-toggle] buttons in Nav. The stored preference is applied before
+// first paint by an inline script in Layout's <head>; the icon swap is pure CSS (see Nav).
 ---
-<script is:inline>
-  (() => {
-    const stored = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.classList.toggle('dark', stored === 'dark' || (!stored && prefersDark));
-  })();
-</script>
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const root = document.documentElement;
-    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('#themeToggle, #themeToggleMobile'));
-    const updateButtons = () => {
-      const isDark = root.classList.contains('dark');
-      buttons.forEach((button) => {
-        button.setAttribute('aria-pressed', String(isDark));
-        button.innerHTML = isDark ? '&#9728;&#65039;' : '&#127769;';
-      });
-    };
-    buttons.forEach((button) => button.addEventListener('click', () => {
-      root.classList.toggle('dark');
+  const root = document.documentElement;
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]'));
+
+  function sync() {
+    const isDark = root.classList.contains('dark');
+    buttons.forEach((button) => button.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme'));
+  }
+
+  buttons.forEach((button) => button.addEventListener('click', () => {
+    root.classList.toggle('dark');
+    try {
       localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light');
-      updateButtons();
-    }));
-    updateButtons();
-  });
+    } catch {
+      // Storage can be unavailable (private mode, blocked site data); the toggle still works for this page.
+    }
+    sync();
+  }));
+  sync();
 </script>

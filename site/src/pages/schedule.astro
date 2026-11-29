@@ -6,9 +6,12 @@ import Layout from '../layouts/Layout.astro';
   description="Plan availability and find the best time to meet with an interactive availability grid and shareable settings."
   extraHead='<link rel="stylesheet" href="/assets/css/scheduler.css" />'
 >
-  <header class="py-16 px-4 text-center bg-gradient-to-b from-surface to-background">
-    <h1 id="pageTitle" class="text-3xl md:text-4xl font-bold tracking-tight text-foreground">Plan a Time Together</h1>
-    <p class="mt-2 text-muted">Create an event, mark your availability, and find the best overlap.</p>
+  <header class="hero-shell border-b border-border">
+    <div class="container-site pt-14 pb-12 md:pt-20 md:pb-14">
+      <p class="eyebrow">Scheduling tool</p>
+      <h1 id="pageTitle" class="mt-4 text-4xl md:text-5xl font-bold tracking-[-0.025em] text-foreground">Plan a Time Together</h1>
+      <p class="lead mt-5 max-w-2xl">Create an event, mark your availability, and find the best overlap.</p>
+    </div>
   </header>
   <section class="py-8 px-4" aria-label="Scheduling tool">
     <div class="scheduler max-w-6xl mx-auto">
@@ -18,7 +21,7 @@ import Layout from '../layouts/Layout.astro';
           <form onsubmit="return false;" class="form-grid">
             <label>
               <span class="text-foreground/90">Your name (optional)</span>
-              <input id="participantName" type="text" placeholder="Your name" autocomplete="name" />
+              <input id="participantName" type="text" placeholder="Your name" autocomplete="name" maxlength="80" />
             </label>
             <div class="actions" style="grid-column: 1 / -1;">
               <button id="saveAvailabilityBtn" type="button" class="btn primary" style="width: 100%;">💾 Save My Availability</button>
@@ -29,7 +32,7 @@ import Layout from '../layouts/Layout.astro';
             <div class="form-grid">
               <label id="eventNameRow">
                 <span class="text-foreground/90">Event name</span>
-                <input id="eventName" type="text" placeholder="Study group / Standup / Coffee" autocomplete="off" />
+                <input id="eventName" type="text" placeholder="Study group / Standup / Coffee" autocomplete="off" maxlength="120" />
               </label>
               <label>
                 <span class="text-foreground/90">Start date</span>

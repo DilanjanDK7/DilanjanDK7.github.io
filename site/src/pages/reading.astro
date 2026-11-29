@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/PageHeader.astro';
 
 const subjects = [
   {
@@ -23,14 +24,13 @@ const subjects = [
   title="Reading List | Dilanjan DK"
   description="A growing collection of books, papers, standards, and software resources for neuroimaging, computational neuroscience, and reproducible research."
 >
-  <header class="hero-shell py-16 md:py-24 px-4">
-    <div class="max-w-5xl mx-auto">
-      <p class="eyebrow">Field notes / resources</p>
-      <h1 class="mt-5 max-w-3xl text-5xl md:text-7xl font-bold leading-[0.95] tracking-[-0.03em] text-foreground">Things worth reading, using, and returning to.</h1>
-      <p class="mt-6 max-w-2xl text-lg leading-relaxed text-foreground/75">A working collection of standards, tools, papers, and books that shape how I think about brains, data, and useful scientific software.</p>
-    </div>
-  </header>
-  <div class="max-w-6xl mx-auto px-4 py-16 md:py-20">
+  <PageHeader
+    size="large"
+    eyebrow="Field notes · resources"
+    title="Things worth reading, using, and returning to."
+    lead="A working collection of standards, tools, papers, and books that shape how I think about brains, data, and useful scientific software."
+  />
+  <div class="container-site section-tight">
     <div class="grid lg:grid-cols-[0.72fr_1.28fr] gap-12">
       <aside class="lg:sticky lg:top-24 self-start">
         <p class="section-kicker">Browse by subject</p>

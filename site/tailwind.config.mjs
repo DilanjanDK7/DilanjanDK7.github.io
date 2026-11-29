@@ -9,6 +9,7 @@ export default {
         surface: 'var(--surface)',
         card: 'var(--card)',
         primary: 'var(--primary)',
+        'on-primary': 'var(--on-primary)',
         muted: 'var(--muted)',
         border: 'var(--border)',
         foreground: 'var(--text)',
