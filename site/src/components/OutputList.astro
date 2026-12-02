@@ -23,9 +23,11 @@ const { items } = Astro.props;
           {item.venue}{item.with && <span> · with {item.with}</span>}
         </p>
         {item.note && <p class="mt-2 max-w-2xl text-sm leading-relaxed text-foreground/80">{item.note}</p>}
-        <a href={item.href} target="_blank" rel="noopener noreferrer" class="link mt-3 inline-flex items-center gap-1.5 text-sm">
-          {item.linkLabel}<Icon name="arrow-up-right" class="w-3.5 h-3.5" /><span class="sr-only">(opens in a new tab)</span>
-        </a>
+        {item.href && (
+          <a href={item.href} target="_blank" rel="noopener noreferrer" class="link mt-3 inline-flex items-center gap-1.5 text-sm">
+            {item.linkLabel ?? 'View record'}<Icon name="arrow-up-right" class="w-3.5 h-3.5" /><span class="sr-only">(opens in a new tab)</span>
+          </a>
+        )}
       </article>
     </li>
   ))}

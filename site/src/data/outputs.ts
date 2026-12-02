@@ -1,7 +1,7 @@
 // Talks, posters, abstracts and contributions shown on /cv/#publications.
 // Sources use the author's full name; on this site only the role is shown (first author, presenter, etc.).
 
-export type OutputType = 'Talk' | 'Poster' | 'Abstract' | 'Presentation' | 'Software';
+export type OutputType = 'Conference paper' | 'Talk' | 'Poster' | 'Abstract' | 'Presentation' | 'Software';
 
 export interface Output {
   title: string;
@@ -14,8 +14,9 @@ export interface Output {
   role: string;
   /** Other contributors, initials + surname. Omit when unknown or sole-authored. */
   with?: string;
-  href: string;
-  linkLabel: string;
+  /** Public record of the work; omit when there is none yet. */
+  href?: string;
+  linkLabel?: string;
   note?: string;
 }
 
@@ -29,9 +30,29 @@ export interface OutputGroup {
 export const outputGroups: OutputGroup[] = [
   {
     id: 'neuroscience',
-    title: 'Talks & posters',
+    title: 'Papers, talks & posters',
     description: 'Computational neuroscience, EEG machine learning, and physics-informed modelling.',
     items: [
+      {
+        title: 'MT-WAN: Implicit Window Supervision for Phase-Aware EEG Pain Decoding via Multi-Task Learning',
+        type: 'Conference paper',
+        venue: 'IEEE EMBC 2026, Toronto · poster Tu.P22.C-67',
+        date: 'Jul 2026',
+        year: 2026,
+        role: 'First author',
+        with: 'A. Satsangi, G. Pellegrino, A. Soddu, A. Narayan',
+        href: 'https://cmsworkshops.com/EMBC2026/view_paper.php?PaperNum=4043&SessionID=1153',
+        linkLabel: 'Conference listing',
+        note: 'A multi-task CNN-BiLSTM that uses EEG temporal phase as an auxiliary training signal, so no phase labels are needed at inference.',
+      },
+      {
+        title: 'Neural Information Integration Reflects Individual Differences in Inhibitory Control',
+        type: 'Poster',
+        venue: 'OHBM 2026 Annual Meeting, Bordeaux, France',
+        date: 'Jun 2026',
+        year: 2026,
+        role: 'First author',
+      },
       {
         title: 'Toward Objective Pain Monitoring: Evaluating Machine-Learning and Deep-Learning Models for Raw EEG-Based Pain Detection',
         type: 'Talk',
@@ -50,7 +71,7 @@ export const outputGroups: OutputGroup[] = [
         venue: 'Western Epilepsy Research Day (WERD)',
         date: '2026',
         year: 2026,
-        role: 'Presenter',
+        role: 'First author',
         href: 'https://www.schulich.uwo.ca/werg/events/Long-Agenda_WERD2026.pdf',
         linkLabel: 'Event agenda (PDF)',
         note: 'A multiscale fMRI framework for estimating moment-to-moment neural excitability, applied across healthy, anaesthesia, and epilepsy cohorts.',
@@ -61,7 +82,7 @@ export const outputGroups: OutputGroup[] = [
         venue: 'Western Epilepsy Research Day (WERD)',
         date: '2026',
         year: 2026,
-        role: 'Presenter',
+        role: 'First author',
         href: 'https://www.schulich.uwo.ca/werg/events/Long-Agenda_WERD2026.pdf',
         linkLabel: 'Event agenda (PDF)',
         note: 'A containerised workflow that extracts resting-state fMRI biomarkers separately by tissue type, built for reproducible epilepsy research.',
