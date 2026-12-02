@@ -26,5 +26,16 @@ import ProjectDetail from '../../components/ProjectDetail.astro';
       { label: 'GitHub Repository', href: 'https://github.com/AditiSatsangi/EEG-Pain-Estimation' },
       { label: 'OpenNeuro Dataset ds005280', href: 'https://openneuro.org/datasets/ds005280' },
     ]}
-  />
+  >
+    <section aria-labelledby="presented-title">
+      <h3 id="presented-title">Presented at kNOw-PAIN 2026</h3>
+      <div class="card mt-4 p-5 md:p-6">
+        <p class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-muted">Talk · March 2026 · Western University</p>
+        <p class="mt-2 font-semibold text-foreground">Toward Objective Pain Monitoring: Evaluating Machine-Learning and Deep-Learning Models for Raw EEG-Based Pain Detection</p>
+        <p class="mt-3 text-foreground/80">Benchmarked classical models built on spectral, temporal, and connectivity features against end-to-end CNN, BiLSTM, hybrid CNN-BiLSTM, and transformer architectures using strict subject-wise splits. Hybrid and transformer-based models extracted the most discriminative spatiotemporal features, reaching roughly 70% classification accuracy.</p>
+        <a href="https://static1.squarespace.com/static/6695416ac4497647cd77f197/t/69c4b9361e30673dc6481298/1774500150276/Book+of+Abstracts.pdf" target="_blank" rel="noopener noreferrer" class="link mt-4 inline-flex items-center gap-1.5 text-sm">Read the abstract (PDF) <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></a>
+      </div>
+      <p class="mt-4 text-sm text-muted">See all <a href="/cv/#publications" class="link">talks &amp; publications</a>.</p>
+    </section>
+  </ProjectDetail>
 </Layout>
