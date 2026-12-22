@@ -110,7 +110,7 @@ const structuredData = {
     {extraHead ? <Fragment set:html={extraHead} /> : null}
   </head>
   <body class="min-h-screen flex flex-col bg-background text-foreground font-sans antialiased">
-    <a href="#main" class="skip-link fixed left-4 top-4 -translate-y-[200%] focus:translate-y-0 z-[200] px-4 py-2 rounded-lg bg-primary text-on-primary font-semibold">Skip to content</a>
+    <a href="#main" class="skip-link fixed left-4 top-4 translate-y-[-200%] focus:translate-y-0 z-200 px-4 py-2 rounded-lg bg-primary text-on-primary font-semibold">Skip to content</a>
     <Nav />
     <main id="main" class="relative z-10 flex-1">
       <slot />

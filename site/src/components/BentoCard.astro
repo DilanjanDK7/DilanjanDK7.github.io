@@ -14,7 +14,7 @@ interface Props {
 const { title, description, image, link, tags, eager = false } = Astro.props;
 ---
 <a href={link} class="project-card card card-hover group flex h-full flex-col overflow-hidden">
-  <div class="relative aspect-[16/9] overflow-hidden bg-surface">
+  <div class="relative aspect-video overflow-hidden bg-surface">
     <img src={image} alt="" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" width="1536" height="864" loading={eager ? 'eager' : 'lazy'} decoding="async" />
   </div>
   <div class="flex flex-1 flex-col p-5">

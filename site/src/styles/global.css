@@ -1,6 +1,37 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/* Dark mode is class-based: the inline script in Layout toggles `.dark` on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Theme colours map to the CSS variables below, so utilities like `bg-card` follow light/dark. */
+@theme inline {
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-foreground: var(--text);
+  --color-accent: var(--accent);
+
+  --font-sans: 'Space Grotesk', system-ui, sans-serif;
+}
+
+/* Keep Tailwind v3 defaults that v4 changed: grey default border colour and pointer cursor on buttons. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
 
 /* Colour tokens. Text/background pairs are chosen to meet WCAG AA (4.5:1) for body text. */
 :root {

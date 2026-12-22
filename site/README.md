@@ -1,8 +1,10 @@
 # Portfolio (Astro + Tailwind)
 
-This folder contains the Astro + Tailwind build for the Dilanjan DK portfolio. The site is deployed to GitHub Pages via GitHub Actions.
+This folder contains the Astro 7 + Tailwind CSS 4 build for the Dilanjan DK portfolio. The site is deployed to GitHub Pages via GitHub Actions.
 
 ## Setup
+
+Requires Node.js 22.23.4 or later (CI uses Node 24; see `.nvmrc`).
 
 ```bash
 cd site
@@ -22,6 +24,10 @@ Open http://localhost:4321
 ```bash
 npm run build
 ```
+
+## Styling
+
+Tailwind CSS 4 runs through the `@tailwindcss/vite` plugin (see `astro.config.mjs`). There is no `tailwind.config` file: theme colours and fonts live in the `@theme` block of `src/styles/global.css`, mapped to the light/dark CSS variables defined there.
 
 ## Validation
 

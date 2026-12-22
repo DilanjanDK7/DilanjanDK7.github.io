@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import tailwind from '@astrojs/tailwind';
+import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
@@ -8,5 +8,12 @@ export default defineConfig({
   trailingSlash: 'always',
   output: 'static',
   outDir: '../dist',
-  integrations: [tailwind(), sitemap()],
+  // Astro 7 defaults to JSX-style whitespace collapsing, which would remove the spaces between
+  // inline elements written on separate lines (links in sentences, icon + label). Keep the
+  // whitespace-preserving HTML minifier the site was built with.
+  compressHTML: true,
+  integrations: [sitemap()],
+  vite: {
+    plugins: [tailwindcss()],
+  },
 });
