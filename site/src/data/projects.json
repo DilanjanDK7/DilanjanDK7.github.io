@@ -94,5 +94,95 @@
     "tags": ["In Progress", "Quantum ML", "EEG", "Python", "Reproducibility"],
     "category": "eeg-ml",
     "status": "in-progress"
+  },
+  {
+    "key": "research_paper_assistant",
+    "title": "Research Paper Assistant",
+    "description": "Answers questions about scientific papers with citations, and tests open-source LLMs against each other.",
+    "link": "/projects/research-paper-assistant/",
+    "image": "/assets/images/projects/neuroimaging-system.jpg",
+    "tags": ["In Progress", "LLMs", "Question Answering", "Model Comparison"],
+    "category": "software",
+    "status": "in-progress"
+  },
+  {
+    "key": "neuroimaging_report_reviewer",
+    "title": "Neuroimaging Report Reviewer",
+    "description": "An LLM assistant that reviews neuroimaging reports.",
+    "link": "/projects/neuroimaging-report-reviewer/",
+    "image": "/assets/images/projects/neuroimaging-system.jpg",
+    "tags": ["In Progress", "LLMs", "Neuroimaging"],
+    "category": "neuroimaging",
+    "status": "in-progress"
+  },
+  {
+    "key": "paper_to_data_extractor",
+    "title": "Paper-to-Data Extractor",
+    "description": "Pulls structured data out of fMRI and EEG papers.",
+    "link": "/projects/paper-to-data-extractor/",
+    "image": "/assets/images/projects/neuroimaging-system.jpg",
+    "tags": ["In Progress", "fMRI", "EEG", "Data Extraction"],
+    "category": "neuroimaging",
+    "status": "in-progress"
+  },
+  {
+    "key": "stochastic_physics_informed_forecaster",
+    "title": "Stochastic Physics-Informed Forecaster",
+    "description": "Forecasts noisy physical systems by building the physics into the model.",
+    "link": "/projects/stochastic-physics-informed-forecaster/",
+    "image": "/assets/images/projects/nested-spectral-k-space.webp",
+    "tags": ["In Progress", "Physics-Informed ML", "Stochastic Systems", "Forecasting"],
+    "category": "software",
+    "status": "in-progress"
+  },
+  {
+    "key": "quantum_kernels_stochastic_systems",
+    "title": "Quantum Kernels for Stochastic Systems",
+    "description": "Quantum kernel methods compared with classical ones.",
+    "link": "/projects/quantum-kernels-stochastic-systems/",
+    "image": "/assets/images/projects/qm-fft-feature-package.webp",
+    "tags": ["In Progress", "Quantum ML", "Kernel Methods", "Stochastic Systems"],
+    "category": "software",
+    "status": "in-progress"
+  },
+  {
+    "key": "quantum_generative_modelling",
+    "title": "Quantum Generative Modelling",
+    "description": "Quantum circuits that learn to generate data from stochastic processes.",
+    "link": "/projects/quantum-generative-modelling/",
+    "image": "/assets/images/projects/qm-fft-feature-package.webp",
+    "tags": ["In Progress", "Quantum ML", "Generative Models", "Stochastic Processes"],
+    "category": "software",
+    "status": "in-progress"
+  },
+  {
+    "key": "quantum_rare_event_estimation",
+    "title": "Quantum Rare-Event Estimation",
+    "description": "Estimates how likely rare events are in noisy systems.",
+    "link": "/projects/quantum-rare-event-estimation/",
+    "image": "/assets/images/projects/qm-fft-feature-package.webp",
+    "tags": ["In Progress", "Quantum Computing", "Rare Events", "Stochastic Systems"],
+    "category": "software",
+    "status": "in-progress"
+  },
+  {
+    "key": "quantum_reservoir_computing",
+    "title": "Quantum Reservoir Computing",
+    "description": "Predicts chaotic systems with a quantum reservoir.",
+    "link": "/projects/quantum-reservoir-computing/",
+    "image": "/assets/images/projects/qm-fft-feature-package.webp",
+    "tags": ["In Progress", "Quantum ML", "Reservoir Computing", "Chaotic Systems"],
+    "category": "software",
+    "status": "in-progress"
+  },
+  {
+    "key": "hybrid_quantum_neural_sde",
+    "title": "Hybrid Quantum Neural SDE",
+    "description": "Combines quantum circuits with neural stochastic differential equations.",
+    "link": "/projects/hybrid-quantum-neural-sde/",
+    "image": "/assets/images/projects/qm-fft-feature-package.webp",
+    "tags": ["In Progress", "Quantum ML", "Neural SDEs", "Hybrid Models"],
+    "category": "software",
+    "status": "in-progress"
   }
 ]
